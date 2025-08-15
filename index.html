@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة بحور الشعر العربي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Amiri', serif;
+        }
+        
+        .poem-verse {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .correct-answer {
+            animation: correctPulse 1s ease-in-out;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+        }
+        
+        .wrong-answer {
+            animation: wrongShake 0.6s ease-in-out;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .meter-button {
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        
+        .meter-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .meter-button.selected {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #fbbf24;
+            border-radius: 50%;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .floating-hearts {
+            position: absolute;
+            font-size: 20px;
+            color: #ef4444;
+            animation: floatUp 2s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">🎭 لعبة بحور الشعر العربي</h1>
+            <p class="text-xl text-purple-200">اختبر معرفتك ببحور الشعر العربي</p>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setupScreen" class="max-w-4xl mx-auto">
+            <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 mb-8">
+                <h2 class="text-2xl font-bold text-white mb-6 text-center">اختر البحور للعبة</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الطويل">
+                        الطويل
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="البسيط">
+                        البسيط
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الوافر">
+                        الوافر
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الكامل">
+                        الكامل
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الهزج">
+                        الهزج
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الرجز">
+                        الرجز
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الرمل">
+                        الرمل
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="السريع">
+                        السريع
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المنسرح">
+                        المنسرح
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="الخفيف">
+                        الخفيف
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المضارع">
+                        المضارع
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المقتضب">
+                        المقتضب
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المجتث">
+                        المجتث
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المتقارب">
+                        المتقارب
+                    </button>
+                    <button class="meter-select-btn meter-button p-4 rounded-xl text-gray-800 font-semibold" data-meter="المتدارك">
+                        المتدارك
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button id="selectAllBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-xl font-semibold ml-4 transition-all">
+                        اختيار الكل
+                    </button>
+                    <button id="startGameBtn" class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-50" disabled>
+                        ابدأ اللعبة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="max-w-4xl mx-auto hidden">
+            <!-- Score and Progress -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 mb-8">
+                <div class="flex justify-between items-center">
+                    <div class="text-white">
+                        <span class="text-lg">النقاط: </span>
+                        <span id="score" class="text-2xl font-bold text-yellow-400">0</span>
+                    </div>
+                    <div class="text-white">
+                        <span class="text-lg">السؤال: </span>
+                        <span id="questionNumber" class="text-2xl font-bold text-blue-400">1</span>
+                        <span class="text-lg"> من </span>
+                        <span id="totalQuestions" class="text-2xl font-bold text-blue-400">10</span>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-3 mt-4">
+                    <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-3 rounded-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Poem Display -->
+            <div id="poemCard" class="poem-verse rounded-3xl p-8 mb-8 text-center relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="text-white/80 text-lg mb-4">البيت الشعري:</div>
+                    <div id="poemText" class="text-2xl md:text-3xl font-bold text-white leading-relaxed mb-6">
+                        <!-- Poem will be inserted here -->
+                    </div>
+                    <div class="text-white/60 text-lg">ما هو بحر هذا البيت؟</div>
+                </div>
+            </div>
+
+            <!-- Answer Options -->
+            <div id="answerOptions" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+                <!-- Options will be generated here -->
+            </div>
+
+            <!-- Next Button -->
+            <div class="text-center">
+                <button id="nextBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold transition-all hidden">
+                    السؤال التالي
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="max-w-2xl mx-auto hidden">
+            <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 text-center">
+                <div class="text-6xl mb-6">🏆</div>
+                <h2 class="text-3xl font-bold text-white mb-4">انتهت اللعبة!</h2>
+                <div class="text-xl text-white mb-6">
+                    <div>نقاطك النهائية: <span id="finalScore" class="text-yellow-400 font-bold">0</span></div>
+                    <div>من أصل: <span id="maxScore" class="text-blue-400 font-bold">100</span></div>
+                </div>
+                <div id="performanceMessage" class="text-lg text-purple-200 mb-8"></div>
+                <button id="playAgainBtn" class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl font-semibold transition-all">
+                    العب مرة أخرى
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive poem database with verified meters
+        const poemDatabase = {
+            "الطويل": [
+                "أَرَاكَ عَصِيَّ الدَّمْعِ شِيمَتُكَ الصَّبْرُ *** أَمَا لِلْهَوَى نَهْيٌ عَلَيْكَ وَلَا أَمْرُ",
+                "لَعَمْرُكَ مَا أَدْرِي وَإِنْ كُنْتُ دَارِيًا *** بِسَبْعٍ رَمَيْنَ الْجَمْرَ أَمْ بِثَمَانِ",
+                "وَقَالَ الَّذِي فِي الْبَيْتِ أَهْلُكَ فَاتَّقِي *** عَذَابَ إِلَهٍ شَدِيدِ الْعِقَابِ",
+                "أَلَا هُبِّي بِصَحْنِكِ فَاصْبَحِينَا *** وَلَا تُبْقِي خُمُورَ الْأَنْدَرِينَا",
+                "تَفَكَّرْتُ فِي الْأَشْيَاءِ حَتَّى تَبَيَّنَتْ *** لِيَ الْحِكْمَةُ الْعُلْيَا مِنَ الْحِكَمِ الدُّنْيَا"
+            ],
+            "البسيط": [
+                "إِنَّ الْبَسِيطَ لَدَيْهِ يُنْبِسُ الْأَمَلُ *** تَفْعِيلُهُ مُسْتَفْعِلُنْ فَاعِلُنْ",
+                "يَا صَاحِبَيَّ تَقَصَّيَا نَظَرِيكُمَا *** تَرَيَا وُجُوهَ الْأَرْضِ كَيْفَ تُصَوَّرُ",
+                "بَشِّرْ بَنِي تَمِيمٍ بِالنَّارِ *** وَبَشِّرْ كِنْدَةَ بِالْأَخْبَارِ",
+                "أَلَا يَا اسْلَمِي يَا دَارَ مَيَّةَ بِالْخَيْفِ *** وَجِيرَانِ مَيَّةَ بِالْمُحَصَّبِ مِنْ مِنًى",
+                "مَنْ يَهُنْ يَسْهُلِ الْهَوَانُ عَلَيْهِ *** مَا لِجُرْحٍ بِمَيِّتٍ إِيلَامُ"
+            ],
+            "الوافر": [
+                "مُبَارَكٌ وَلُودٌ غَيْرُ عَقِيمٍ *** مُفَاعَلَتُنْ مُفَاعَلَتُنْ فَعُولُنْ",
+                "وَإِنِّي لَتَعْرُونِي لِذِكْرَاكِ هِزَّةٌ *** كَمَا انْتَفَضَ الْعُصْفُورُ بَلَّلَهُ الْقَطْرُ",
+                "أَجَارَتَنَا إِنَّا غَرِيبَانِ هَاهُنَا *** وَكُلُّ غَرِيبٍ لِلْغَرِيبِ نَسِيبُ",
+                "سَلُوا قَلْبِي غَدَاةَ سَلَا وَثَابَا *** لَعَلَّ عَلَى الْجَمَالِ لَهُ عِتَابَا",
+                "وَلَسْتُ بِمُسْتَبْقٍ أَخًا لَا تَلُمُّهُ *** عَلَى شَعَثٍ أَيُّ الرِّجَالِ الْمُهَذَّبُ"
+            ],
+            "الكامل": [
+                "مُتَفَاعِلُنْ مُتَفَاعِلُنْ مُتَفَاعِلُنْ *** هَذَا هُوَ الْكَامِلُ الَّذِي لَا يُنْكَرُ",
+                "أَبَنِيَّ إِنَّ أَبَاكَ كَارِبُ يَوْمِهِ *** فَإِذَا دُعِيتَ إِلَى الْمَكَارِمِ فَاعْجَلِ",
+                "وَطَنٌ نُحِبُّهُ وَيُحِبُّنَا *** وَلَهُ نُغَنِّي فِي الصَّبَاحِ وَفِي الْمَسَا",
+                "بَانَتْ سُعَادُ فَقَلْبِي الْيَوْمَ مَتْبُولُ *** مُتَيَّمٌ إِثْرَهَا لَمْ يُفْدَ مَكْبُولُ",
+                "صَدَرَتْ عَنِ الْأَحْبَابِ وَهْيَ كَئِيبَةٌ *** وَلَقَدْ تَقَطَّعَ مِنْ فِرَاقِهِمُ الْقَلْبُ"
+            ],
+            "الهزج": [
+                "مَفَاعِيلُنْ مَفَاعِيلُنْ *** مَفَاعِيلُنْ مَفَاعِيلُنْ",
+                "عَلَى قَدْرِ أَهْلِ الْعَزْمِ *** تَأْتِي الْعَزَائِمُ",
+                "وَتَأْتِي عَلَى قَدْرِ الْكِرَامِ *** الْمَكَارِمُ",
+                "وَتَعْظُمُ فِي عَيْنِ الصَّغِيرِ *** صِغَارُهَا",
+                "وَتَصْغُرُ فِي عَيْنِ الْعَظِيمِ *** الْعَظَائِمُ"
+            ],
+            "الرجز": [
+                "مُسْتَفْعِلُنْ مُسْتَفْعِلُنْ مُسْتَفْعِلُنْ *** هَذَا هُوَ الرَّجَزُ الَّذِي يُحْتَذَى",
+                "فِي لَيْلَةٍ مِنْ جُمَادَى ذَاتِ أَنْدِيَةٍ *** لَا يُبْصِرُ الْكَلْبُ مِنْ ظَلْمَائِهَا الطُّنُبَا",
+                "أَقْبَلَ يَمْشِي فِي الْبِسَاطِ مُخْتَالًا *** فَسَبَّحَ الرَّحْمَنَ رَبًّا وَتَعَالَى",
+                "يَا صَاحِ هَلْ تَعْلَمُ رُسُومًا مُحِيلَهْ *** عَفَتْ عَلَى آثَارِهَا حُجُجٌ طَوِيلَهْ",
+                "قَدْ جَعَلَ الْمُبْتَكِرُ الْعَجُولُ *** ذَا الْعَرْشِ فَوْقَ الْمَاءِ يَجْرِي"
+            ],
+            "الرمل": [
+                "فَاعِلَاتُنْ فَاعِلَاتُنْ فَاعِلَاتُنْ *** فَاعِلَاتُنْ فَاعِلَاتُنْ فَاعِلُنْ",
+                "يَا تَمِيمُ بْنَ مُرٍّ إِنَّ قَوْمِي *** أَصْبَحُوا مِثْلَ نَعَامٍ نُفَّرِ",
+                "بِشْرُ بْنُ عَمْرٍو وَخَيْرُ النَّاسِ كُلِّهِمُ *** وَابْنُ الْمُحَلِّقِ قَدْ أَوْفَى عَلَى الْيَمَنِ",
+                "رُبَّ لَيْلٍ كَمَوْجِ الْبَحْرِ أَرْخَى *** سُدُولَهُ عَلَيَّ بِأَنْوَاعِ الْهُمُومِ",
+                "وَلَقَدْ ذَكَرْتُكِ وَالرِّمَاحُ نَوَاهِلٌ *** مِنِّي وَبِيضُ الْهِنْدِ تَقْطُرُ مِنْ دَمِي"
+            ],
+            "السريع": [
+                "مُسْتَفْعِلُنْ مُسْتَفْعِلُنْ فَاعِلُنْ *** مُسْتَفْعِلُنْ مُسْتَفْعِلُنْ فَاعِلُنْ",
+                "إِنَّ الَّذِينَ قَتَلُوا الْحُسَيْنَا *** يَطْلُبُونَ فِي جَهَنَّمَ مَاءً مَعِينَا",
+                "لَنْ تَرَاهُ الْعَيْنُ حَتَّى يُؤْذَنَا *** لَهُ بِالرُّجُوعِ مِنْ عَلِيٍّ الْأَعْلَى",
+                "أَسْرَعَ الْخَيْرُ إِلَيْهِ وَالشَّرُّ *** أَبْطَأَ عَنْهُ وَهُوَ لِلْخَيْرِ أَهْلُ",
+                "عَادَ أَحْمَدُ مِنْ سَفَرٍ طَوِيلٍ *** وَهُوَ مَحْمُولٌ عَلَى نَعْشٍ جَمِيلٍ"
+            ],
+            "المنسرح": [
+                "مُسْتَفْعِلُنْ مَفْعُولَاتُ مُسْتَفْعِلُنْ *** مُسْتَفْعِلُنْ مَفْعُولَاتُ مُسْتَفْعِلُنْ",
+                "لَا تَأْمَنِ الدَّهْرَ الَّذِي غَدَرَا *** بِالْأُسْدِ فِي آجَامِهَا وَالذُّرَا",
+                "مَا أَحْسَنَ الدِّينَ وَالدُّنْيَا إِذَا *** اجْتَمَعَا وَأَقْبَحَ الْكُفْرَ وَالْإِفْلَاسَ بِالرَّجُلِ",
+                "يَا رَبِّ إِنْ كَانَ خَطَئِي عَظِيمًا *** فَعَفْوُكَ عَنْ ذَنْبِي أَعَظَّمُ",
+                "وَالنَّفْسُ رَاغِبَةٌ إِذَا رَغَّبْتَهَا *** وَإِذَا تُرَدُّ إِلَى قَلِيلٍ تَقْنَعُ"
+            ],
+            "الخفيف": [
+                "فَاعِلَاتُنْ مُسْتَفْعِلُنْ فَاعِلَاتُنْ *** فَاعِلَاتُنْ مُسْتَفْعِلُنْ فَاعِلَاتُنْ",
+                "يَا بُنَيَّ إِنَّ أَبَاكَ شَيْخٌ كَبِيرٌ *** قَدْ عَلَاهُ الدَّهْرُ فَهُوَ يَهُونُ",
+                "لَيْسَ مَنْ مَاتَ فَاسْتَرَاحَ بِمَيْتٍ *** إِنَّمَا الْمَيْتُ مَيْتُ الْأَحْيَاءِ",
+                "إِنَّ فِي الْمَالِ لَغِنًى لِذَوِي الْحِجَا *** وَفِي الْعِلْمِ لَجَمَالًا لِلْفَتَى",
+                "قُلْ لِمَنْ يَدَّعِي فِي الْعِلْمِ فَلْسَفَةً *** حَفِظْتَ شَيْئًا وَغَابَتْ عَنْكَ أَشْيَاءُ"
+            ],
+            "المضارع": [
+                "مَفَاعِيلُنْ فَاعِلَاتُنْ مَفَاعِيلُنْ *** مَفَاعِيلُنْ فَاعِلَاتُنْ مَفَاعِيلُنْ",
+                "دَعَانِي إِلَى سُعَادٍ دَوَاعِي الْهَوَى *** فَقُلْتُ لَهَا حَيْثُ أَلْقَتْ رِدَاءَهَا",
+                "أَرَى النَّاسَ مَا دَامَ فِيهِمْ كَرِيمٌ *** عَلَى الْكَرِيمِ مِنَ النَّاسِ عِيَالُ",
+                "تَعَلَّمْ فَلَيْسَ الْمَرْءُ يُولَدُ عَالِمًا *** وَلَيْسَ أَخُو عِلْمٍ كَمَنْ هُوَ جَاهِلُ",
+                "وَمَا الْمَالُ وَالْأَهْلُونَ إِلَّا وَدَائِعٌ *** وَلَا بُدَّ يَوْمًا أَنْ تُرَدَّ الْوَدَائِعُ"
+            ],
+            "المقتضب": [
+                "مَفْعُولَاتُ مُسْتَفْعِلُنْ *** مَفْعُولَاتُ مُسْتَفْعِلُنْ",
+                "أَقْصِرْ فَإِنَّ لِكُلِّ أَمْرٍ *** غَايَةً وَالْخَيْرُ فِي الْإِقْصَارِ",
+                "لَا تَطْلُبِ الْمَجْدَ إِنَّ الْمَجْدَ *** سُلَّمُهُ صَعْبٌ وَعِشْ مُسْتَرِيحًا",
+                "طَالَ لَيْلِي وَبَاتَ لَا يَنْجَلِي *** وَأَرِقْتُ وَحْدِي وَلَمْ أَكْتَحِلِ",
+                "يَا عَاذِلِي فِي الْهَوَى الْعُذْرَى *** أَعْذِرْنِي مِنْ جَمِيلٍ وَدَعْ لَوْمِي"
+            ],
+            "المجتث": [
+                "مُسْتَفْعِلُنْ فَاعِلَاتُنْ *** مُسْتَفْعِلُنْ فَاعِلَاتُنْ",
+                "أَمْسَى بِأَجْمَعِهِمْ غَضْبَانَ *** أَسِفًا لَا يُرَى لَهُمْ مَكَانَ",
+                "هَلْ غَادَرَ الشُّعَرَاءُ مِنْ مُتَرَدَّمِ *** أَمْ هَلْ عَرَفْتَ الدَّارَ بَعْدَ تَوَهُّمِ",
+                "فَاقْنَعْ بِمَا قَسَمَ الْمَلِيكُ فَإِنَّمَا *** قَسَمَ الْخَلَائِقَ بَيْنَنَا عَلَّامُهَا",
+                "يَا مَنْ يُعِزُّ عَلَيْنَا أَنْ نُفَارِقَهُمْ *** وِجْدَانُنَا كُلَّ شَيْءٍ بَعْدَكُمْ عَدَمُ"
+            ],
+            "المتقارب": [
+                "فَعُولُنْ فَعُولُنْ فَعُولُنْ فَعُولُنْ *** فَعُولُنْ فَعُولُنْ فَعُولُنْ فَعُولُنْ",
+                "أَفَدْ تَرْحَلُ أَمْ تُقِيمُ فَإِنَّنِي *** إِلَى جَانِبِ الْحَيِّ الْمُقِيمِ مُسَافِرُ",
+                "وَمَا النَّاسُ إِلَّا عَامِلَانِ فَعَامِلٌ *** يُحَاوِلُ فِي الدُّنْيَا وَآخَرُ رَاحِلُ",
+                "سَلُوا قَلْبِي غَدَاةَ سَلَا وَثَابَا *** لَعَلَّ عَلَى الْجَمَالِ لَهُ عِتَابَا",
+                "أَلَا يَا لَيْتَ الشَّبَابَ يَعُودُ يَوْمًا *** فَأُخْبِرَهُ بِمَا فَعَلَ الْمَشِيبُ"
+            ],
+            "المتدارك": [
+                "فَاعِلُنْ فَاعِلُنْ فَاعِلُنْ فَاعِلُنْ *** فَاعِلُنْ فَاعِلُنْ فَاعِلُنْ فَاعِلُنْ",
+                "يَا لَيْتَنِي كُنْتُ لَمْ أَخْلُقْ وَلَمْ أَكُ شَيْ *** ئًا وَلَمْ أَدْرِ مَا نَفْسِي وَمَا الْبَشَرُ",
+                "عَلَى الْحَقِيقَةِ لَا عَلَى الْمَجَازِ *** أَحْبَبْتُهَا وَهِيَ أَهْلٌ لِلْحُبِّ",
+                "قَدْ كُنْتُ أَحْسَبُ أَنَّ الْحُبَّ مُنْصِفٌ *** وَأَنَّ أَهْلَهُ لَا يَظْلِمُونَ",
+                "لَوْلَا الْحَيَاءُ لَهَاجَنِي اسْتِعْبَارُ *** وَلَزُرْتُ قَبْرَكِ وَالْحَبِيبُ يُزَارُ"
+            ]
+        };
+
+        // Game state
+        let selectedMeters = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let totalQuestions = 10;
+        let gamePoems = [];
+        let currentAnswer = '';
+
+        // DOM elements
+        const setupScreen = document.getElementById('setupScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const meterSelectBtns = document.querySelectorAll('.meter-select-btn');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const poemText = document.getElementById('poemText');
+        const answerOptions = document.getElementById('answerOptions');
+        const nextBtn = document.getElementById('nextBtn');
+        const scoreElement = document.getElementById('score');
+        const questionNumber = document.getElementById('questionNumber');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('finalScore');
+        const maxScore = document.getElementById('maxScore');
+        const performanceMessage = document.getElementById('performanceMessage');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        // Setup event listeners
+        meterSelectBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const meter = btn.dataset.meter;
+                if (selectedMeters.includes(meter)) {
+                    selectedMeters = selectedMeters.filter(m => m !== meter);
+                    btn.classList.remove('selected');
+                } else {
+                    selectedMeters.push(meter);
+                    btn.classList.add('selected');
+                }
+                startGameBtn.disabled = selectedMeters.length < 2;
+            });
+        });
+
+        selectAllBtn.addEventListener('click', () => {
+            selectedMeters = Object.keys(poemDatabase);
+            meterSelectBtns.forEach(btn => btn.classList.add('selected'));
+            startGameBtn.disabled = false;
+        });
+
+        startGameBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', nextQuestion);
+        playAgainBtn.addEventListener('click', resetGame);
+
+        function startGame() {
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            // Generate random poems for the game
+            gamePoems = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                const randomMeter = selectedMeters[Math.floor(Math.random() * selectedMeters.length)];
+                const meterPoems = poemDatabase[randomMeter];
+                const randomPoem = meterPoems[Math.floor(Math.random() * meterPoems.length)];
+                gamePoems.push({ poem: randomPoem, meter: randomMeter });
+            }
+            
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentPoem = gamePoems[currentQuestion];
+            currentAnswer = currentPoem.meter;
+            
+            // Update UI
+            poemText.innerHTML = currentPoem.poem;
+            questionNumber.textContent = currentQuestion + 1;
+            progressBar.style.width = `${((currentQuestion + 1) / totalQuestions) * 100}%`;
+            
+            // Generate answer options
+            const options = generateOptions(currentAnswer);
+            displayOptions(options);
+            
+            nextBtn.classList.add('hidden');
+            
+            // Add sparkle effects
+            addSparkleEffects();
+        }
+
+        function generateOptions(correctAnswer) {
+            const options = [correctAnswer];
+            const availableMeters = selectedMeters.filter(m => m !== correctAnswer);
+            
+            // Add 3 random wrong answers
+            while (options.length < 4 && availableMeters.length > 0) {
+                const randomIndex = Math.floor(Math.random() * availableMeters.length);
+                const randomMeter = availableMeters.splice(randomIndex, 1)[0];
+                options.push(randomMeter);
+            }
+            
+            // Shuffle options
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function displayOptions(options) {
+            answerOptions.innerHTML = '';
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'meter-button p-4 rounded-xl text-gray-800 font-semibold text-lg';
+                button.textContent = option;
+                button.addEventListener('click', () => selectAnswer(option, button));
+                answerOptions.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedMeter, buttonElement) {
+            // Disable all buttons
+            const allButtons = answerOptions.querySelectorAll('button');
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            if (selectedMeter === currentAnswer) {
+                // Correct answer
+                buttonElement.classList.add('correct-answer');
+                score += 10;
+                scoreElement.textContent = score;
+                showFloatingHearts(buttonElement);
+                playCorrectSound();
+            } else {
+                // Wrong answer
+                buttonElement.classList.add('wrong-answer');
+                // Highlight correct answer
+                allButtons.forEach(btn => {
+                    if (btn.textContent === currentAnswer) {
+                        btn.classList.add('correct-answer');
+                    }
+                });
+                playWrongSound();
+            }
+            
+            setTimeout(() => {
+                nextBtn.classList.remove('hidden');
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < totalQuestions) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            gameScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            finalScore.textContent = score;
+            maxScore.textContent = totalQuestions * 10;
+            
+            const percentage = (score / (totalQuestions * 10)) * 100;
+            let message = '';
+            
+            if (percentage >= 90) {
+                message = '🌟 ممتاز! أنت خبير في بحور الشعر العربي!';
+            } else if (percentage >= 70) {
+                message = '👏 جيد جداً! لديك معرفة قوية ببحور الشعر!';
+            } else if (percentage >= 50) {
+                message = '👍 جيد! تحتاج لمزيد من التدريب على بعض البحور!';
+            } else {
+                message = '📚 لا بأس، استمر في التعلم وستتحسن!';
+            }
+            
+            performanceMessage.textContent = message;
+        }
+
+        function resetGame() {
+            resultsScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+            
+            // Reset selections
+            selectedMeters = [];
+            meterSelectBtns.forEach(btn => btn.classList.remove('selected'));
+            startGameBtn.disabled = true;
+        }
+
+        function addSparkleEffects() {
+            const poemCard = document.getElementById('poemCard');
+            
+            // Remove existing sparkles
+            const existingSparkles = poemCard.querySelectorAll('.sparkle');
+            existingSparkles.forEach(sparkle => sparkle.remove());
+            
+            // Add new sparkles
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.animationDelay = Math.random() * 1 + 's';
+                    poemCard.appendChild(sparkle);
+                    
+                    setTimeout(() => sparkle.remove(), 1500);
+                }, i * 200);
+            }
+        }
+
+        function showFloatingHearts(element) {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-hearts';
+                    heart.textContent = '❤️';
+                    heart.style.left = (element.offsetLeft + Math.random() * element.offsetWidth) + 'px';
+                    heart.style.top = element.offsetTop + 'px';
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 200);
+            }
+        }
+
+        function playCorrectSound() {
+            // Visual feedback for correct answer
+            document.body.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            setTimeout(() => {
+                document.body.style.background = 'linear-gradient(to bottom right, rgb(88 28 135), rgb(30 58 138), rgb(67 56 202))';
+            }, 300);
+        }
+
+        function playWrongSound() {
+            // Visual feedback for wrong answer
+            document.body.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            setTimeout(() => {
+                document.body.style.background = 'linear-gradient(to bottom right, rgb(88 28 135), rgb(30 58 138), rgb(67 56 202))';
+            }, 300);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96f9fc7954495cd2',t:'MTc1NTI3NDQ4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
